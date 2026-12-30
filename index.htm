@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>被動句</title>
+
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Tone.js（用於輕快兒童遊戲音效，離線時自動退回原生 Web Audio API） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- 載入圓潤可愛的繁體中文字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html,
+    body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      margin: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #1e294b 0%, #0f172a 55%, #070b16 100%);
+      color: #f8fafc;
+    }
+
+    /* 背景微光星點裝飾 */
+    .cave-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 18%, rgba(253, 224, 71, 0.45), transparent),
+        radial-gradient(2px 2px at 84% 24%, rgba(125, 211, 252, 0.4), transparent),
+        radial-gradient(2px 2px at 28% 76%, rgba(196, 181, 253, 0.35), transparent),
+        radial-gradient(2px 2px at 76% 82%, rgba(253, 224, 71, 0.35), transparent);
+    }
+
+    /* 遊戲立體氣泡按鈕 */
+    .btn-game {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-weight: 900;
+      border-radius: 1rem;
+      border-width: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-game:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #1e1b4b;
+      border-color: #fef08a;
+      box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border-color: #a7f3d0;
+      box-shadow: 0 4px 0 #065f46, 0 8px 18px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border-color: #bae6fd;
+      box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-violet {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      color: #ffffff;
+      border-color: #ddd6fe;
+      box-shadow: 0 4px 0 #5b21b6, 0 8px 16px rgba(124, 58, 237, 0.28);
+    }
+
+    .btn-slate {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      color: #f8fafc;
+      border-color: #64748b;
+      box-shadow: 0 3px 0 #1e293b;
+    }
+
+    /* 平板橫向與直向自適應單頁滿版佈局（免上下捲動） */
+    .stage-split {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .search-sidebar {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .reveal-sidebar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .cue-blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    /* 橫向平板或寬螢幕自動轉為左右分欄，騰出最大高度給棋盤與手電筒畫布 */
+    @media (min-width: 720px) and (min-aspect-ratio: 11 / 10) {
+      .stage-split {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 1rem;
+      }
+
+      .search-sidebar {
+        width: clamp(220px, 27vw, 290px);
+        max-width: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: stretch;
+        gap: 0.9rem;
+      }
+
+      .reveal-sidebar {
+        width: clamp(290px, 35vw, 380px);
+        max-width: none;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      .cue-blocks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+    }
+
+    /* 目標電源脈動光環 */
+    @keyframes targetPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 10px rgba(251, 191, 36, 0);
+      }
+    }
+
+    .target-badge-pulse {
+      animation: targetPulse 1.8s infinite ease-in-out;
+    }
+
+    /* 10x10 Emoji 海棋盤樣式（由腳本動態計算最大正方形尺寸） */
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(10, minmax(0, 1fr));
+      gap: clamp(2px, 0.55vmin, 5px);
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+    }
+
+    .emoji-cell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--emoji-font-size, clamp(1rem, 3.2vmin, 1.85rem));
+      line-height: 1;
+      border-radius: 0.55rem;
+      background: linear-gradient(180deg, rgba(51, 65, 85, 0.92), rgba(30, 41, 59, 0.96));
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 2px 0 rgba(15, 23, 42, 0.75);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, background 0.2s ease, opacity 0.25s ease, border-color 0.2s ease;
+      padding: 0;
+    }
+
+    .emoji-cell:active {
+      transform: scale(0.92);
+    }
+
+    .emoji-cell.wrong {
+      opacity: 0.26;
+      background: rgba(15, 23, 42, 0.7);
+      border-color: rgba(100, 116, 139, 0.2);
+      animation: cellShake 0.28s ease;
+    }
+
+    .emoji-cell.hint-zone {
+      border-color: #fde047;
+      background: linear-gradient(180deg, rgba(234, 179, 8, 0.32), rgba(161, 98, 7, 0.42));
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+    }
+
+    .emoji-cell.found {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      border-color: #ffffff;
+      transform: scale(1.14);
+      z-index: 5;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.95);
+    }
+
+    @keyframes cellShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* 手電筒暗室圖片容器（維持 4:3 最大不溢出尺寸） */
+    .cave-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: #050814;
+      border: 3px solid #334155;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(0, 0, 0, 0.8);
+      touch-action: none;
+    }
+
+    #flashlightCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+      z-index: 10;
+    }
+
+    /* 句式色塊提示條 */
+    .cue-block {
+      border-radius: 0.85rem;
+      padding: 0.45rem 0.55rem;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .cue-block:active {
+      transform: scale(0.96);
+    }
+
+    /* 慶祝紙碎畫布 */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* 柔和彈出動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景微光 -->
+  <div class="cave-stars"></div>
+
+  <!-- 慶祝紙碎 Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- 遊戲主容器（鎖定 100dvh 單頁滿版，平板與電腦免上下捲動） -->
+  <div class="relative z-10 max-w-6xl mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <header class="shrink-0 flex items-center justify-between gap-2 bg-slate-800/85 border-2 border-slate-700/80 rounded-2xl px-3 py-1.5 mb-2 shadow-lg backdrop-blur">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-lg sm:text-xl shadow-md shrink-0">
+          🔦
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-sm font-black text-amber-300 leading-tight truncate">暗黑大探險</h1>
+          <p class="hidden sm:block text-[11px] text-slate-300 leading-tight truncate">小一被動句手電筒尋寶（20 關）</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 星星進度 -->
+        <div class="flex items-center gap-1 bg-slate-950/80 border border-amber-400/40 rounded-xl px-2.5 py-1 text-xs font-black text-amber-300">
+          <span>⭐</span>
+          <span id="starCounter">0 / 20</span>
+        </div>
+
+        <!-- 音效開關 -->
+        <button id="soundToggleBtn" type="button" class="btn-game btn-slate px-2.5 py-1 text-xs sm:text-sm" title="開關音效">
+          <span id="soundIcon">🔊</span>
+        </button>
+
+        <!-- 關卡地圖 -->
+        <button id="openMapBtn" type="button" class="btn-game btn-violet px-2.5 py-1 text-xs sm:text-sm">
+          <span>🗺️</span><span>地圖</span>
+        </button>
+
+        <!-- 圖片資料夾管理 -->
+        <button id="openPicsBtn" type="button" class="btn-game btn-sky px-2.5 py-1 text-xs sm:text-sm">
+          <span>📂</span><span>圖片</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 畫面 A：開始冒險畫面 ==================== -->
+    <main id="startScreen" class="flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
+      <div class="w-full max-w-2xl max-h-full overflow-y-auto bg-slate-800/90 border-4 border-amber-400/70 rounded-3xl p-4 sm:p-6 shadow-2xl text-center">
+        <div class="inline-flex items-center justify-center gap-1.5 bg-slate-950/80 border border-amber-400/50 rounded-full px-3.5 py-1 text-xs font-bold text-amber-300 mb-2.5">
+          <span>🔋</span><span>⚡</span><span>🔌</span><span>＋</span><span>🔦</span><span>探險任務</span>
+        </div>
+
+        <h2 class="text-xl sm:text-3xl font-black text-white mb-1.5 tracking-tight">
+          暗黑大探險！
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto mb-4 leading-relaxed">
+          好黑呀！先喺 100 格 Emoji 海入面搵出電源，再開啟手電筒 <span class="text-amber-300 font-black">🔦</span> 照亮圖畫，幫小明講出正確嘅「<span class="text-amber-300 font-black">……畀……</span>」句子！
+        </p>
+
+        <!-- 三步驟視覺說明 -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+          <div class="bg-slate-900/75 border-2 border-slate-700 rounded-2xl p-2.5 text-center">
+            <div class="text-xl sm:text-2xl mb-0.5">🔋</div>
+            <div class="text-xs sm:text-sm font-black text-amber-300">1. 搵電源</div>
+            <div class="text-[11px] text-slate-300">喺 100 格搵電源</div>
+          </div>
+          <div class="bg-slate-900/75 border-2 border-slate-700 rounded-2xl p-2.5 text-center">
+            <div class="text-xl sm:text-2xl mb-0.5">🔦</div>
+            <div class="text-xs sm:text-sm font-black text-amber-300">2. 照明</div>
+            <div class="text-[11px] text-slate-300">手指滑動睇圖片</div>
+          </div>
+          <div class="bg-slate-900/75 border-2 border-slate-700 rounded-2xl p-2.5 text-center">
+            <div class="text-xl sm:text-2xl mb-0.5">🗣️</div>
+            <div class="text-xs sm:text-sm font-black text-amber-300">3. 講句子</div>
+            <div class="text-[11px] text-slate-300">用「……畀……」描述</div>
+          </div>
+        </div>
+
+        <!-- pics 資料夾狀態列（同時支援平板多選圖片與電腦資料夾載入） -->
+        <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-3 mb-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+          <div class="text-left flex items-center gap-2">
+            <span class="text-xl shrink-0">🖼️</span>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-100" id="picsStatusTitle">預設讀取 <code class="text-amber-300">pics/1.jpg ~ 20.jpg</code></div>
+              <div class="text-[11px] text-slate-400" id="picsStatusSub">平板可按「選取圖片」一次匯入；電腦可直接載入資料夾</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center">
+            <button id="startLoadMultiBtn" type="button" class="btn-game btn-emerald px-3.5 py-2 text-xs flex-1 sm:flex-none">
+              <span>🖼️</span><span>選取圖片</span>
+            </button>
+            <button id="startLoadFolderBtn" type="button" class="btn-game btn-sky px-3.5 py-2 text-xs flex-1 sm:flex-none">
+              <span>📂</span><span>pics 資料夾</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 開始按鈕 -->
+        <div class="flex justify-center">
+          <button id="startGameBtn" type="button" class="btn-game btn-gold px-8 py-3 sm:py-3.5 text-base sm:text-lg w-full sm:w-auto">
+            <span>🚀</span><span>開始第 1 關探險！</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 畫面 B：遊戲進行畫面 ==================== -->
+    <main id="gameScreen" class="hidden flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+
+      <!-- 關卡頂部精簡進度列 -->
+      <section class="shrink-0 bg-slate-800/90 border-2 border-slate-700 rounded-2xl px-3 py-1.5 shadow-lg flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="levelBadge" class="bg-amber-400 text-slate-950 font-black text-xs px-2.5 py-0.5 rounded-full shadow">
+            第 1 / 20 關
+          </span>
+          <span id="phaseBadge" class="hidden sm:inline-block bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold text-xs px-2.5 py-0.5 rounded-full">
+            階段一：搵電源
+          </span>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="flex-1 h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700 min-w-[40px]">
+          <div id="progressBarFill" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-500 rounded-full" style="width: 5%;"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="prevLevelBtn" type="button" class="btn-game btn-slate px-2.5 py-1 text-xs">⬅️ 上關</button>
+          <button id="nextLevelQuickBtn" type="button" class="btn-game btn-slate px-2.5 py-1 text-xs">下關 ➡️</button>
+        </div>
+      </section>
+
+      <!-- ========== 階段一：搵電源 ========== -->
+      <section id="searchPhase" class="flex-1 min-h-0 overflow-hidden">
+        <div class="stage-split">
+          <!-- 任務指令與操作側欄／頂欄 -->
+          <div class="search-sidebar bg-gradient-to-r from-indigo-900/95 via-slate-800/95 to-indigo-900/95 border-2 border-amber-400/60 rounded-2xl p-2.5 sm:p-3.5 shadow-lg">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="targetEmojiDisplay" class="target-badge-pulse w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-slate-950/90 border-2 border-amber-300 flex items-center justify-center text-2xl sm:text-4xl shadow-inner shrink-0">
+                🔋
+              </div>
+              <div class="min-w-0">
+                <div class="text-[11px] sm:text-xs text-amber-300 font-bold">100 格 Emoji 海任務</div>
+                <div id="targetPromptText" class="text-xs sm:text-base font-black text-white leading-snug">
+                  快啲搵出隱藏嘅「電池 🔋」！
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-row gap-2 shrink-0">
+              <button id="hintBtn" type="button" class="btn-game btn-violet px-3 py-2 text-xs sm:text-sm flex-1">
+                <span>🔍</span><span>小提示</span>
+              </button>
+              <button id="shuffleGridBtn" type="button" class="btn-game btn-slate px-3 py-2 text-xs sm:text-sm flex-1">
+                <span>🔀</span><span>重排</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 10x10 Emoji 棋盤自動適配區 -->
+          <div id="emojiBoardWrapper" class="flex-1 min-h-0 min-w-0 w-full h-full flex items-center justify-center">
+            <div id="emojiBoardBox" class="bg-slate-900/85 border-2 border-slate-700 rounded-2xl sm:rounded-3xl p-2 sm:p-2.5 shadow-2xl">
+              <div id="emojiGrid" class="emoji-grid" role="grid" aria-label="10乘10 Emoji尋寶格"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 階段二：手電筒照明 ＋ 被動句練習 ========== -->
+      <section id="revealPhase" class="hidden flex-1 min-h-0 overflow-hidden">
+        <div class="stage-split">
+          <!-- 左側／上方：黑暗山洞與手電筒探照燈畫布自動適配區 -->
+          <div id="caveStageWrapper" class="flex-1 min-h-0 min-w-0 w-full h-full flex items-center justify-center">
+            <div id="caveStage" class="cave-stage">
+              <!-- 底層：pics 資料夾／匯入圖片 -->
+              <img
+                id="sceneImage"
+                src=""
+                alt="被動句情景圖卡"
+                class="w-full h-full object-contain bg-[#fffaf0] select-none pointer-events-none"
+              />
+
+              <!-- 若 pics 尚未放置圖片時的友善後備視覺卡 -->
+              <div id="fallbackScene" class="hidden absolute inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-sky-50 flex flex-col items-center justify-center p-4 text-center text-slate-800 select-none pointer-events-none">
+                <div id="fallbackEmoji" class="text-5xl sm:text-6xl mb-2 drop-shadow-sm">👦🏽🎈</div>
+                <div class="text-sm sm:text-base font-black text-slate-800 mb-1" id="fallbackTitle">第 1 題情景圖卡</div>
+                <div class="text-xs text-slate-600 max-w-xs mb-2" id="fallbackPathHint">
+                  未偵測到 <code class="bg-amber-200/80 px-1.5 py-0.5 rounded font-bold text-amber-950">pics/1.jpg</code>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white/80 border border-amber-200 rounded-xl px-2.5 py-1.5 max-w-xs">
+                  請按右上角「📂 圖片」直接載入圖片，或將本網頁放在 <strong class="text-slate-700">pics</strong> 資料夾旁！
+                </div>
+              </div>
+
+              <!-- 頂層：黑暗覆蓋與即時手電筒光束 Canvas（只在照亮時顯示，不留殘影） -->
+              <canvas id="flashlightCanvas"></canvas>
+
+              <!-- 手電筒探索指引浮標 -->
+              <div id="flashlightGuidePill" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none bg-slate-950/90 border border-amber-400/70 text-amber-200 text-xs font-bold px-3.5 py-1 rounded-full shadow-lg whitespace-nowrap transition-opacity duration-200">
+                🔦 用手指按住並移動照亮圖片！
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側／下方：視覺提示條與主要動作按鈕（固定於單頁內） -->
+          <div class="reveal-sidebar">
+            <!-- 言語治療視覺提示區 -->
+            <div class="bg-slate-800/90 border-2 border-slate-700 rounded-2xl p-2.5 sm:p-3.5 shadow-xl">
+              <!-- 治療師提示層級切換列 -->
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-base">🧩</span>
+                  <span class="text-xs sm:text-sm font-black text-amber-200">被動句提示</span>
+                </div>
+
+                <div class="inline-flex bg-slate-950/90 p-0.5 rounded-xl border border-slate-700 text-[11px] sm:text-xs font-bold">
+                  <button type="button" data-cue-mode="none" class="cue-mode-btn px-2 py-1 rounded-lg transition text-slate-300">純圖卡</button>
+                  <button type="button" data-cue-mode="scaffold" class="cue-mode-btn px-2 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black">色塊提示</button>
+                  <button type="button" data-cue-mode="full" class="cue-mode-btn px-2 py-1 rounded-lg transition text-slate-300">完整例句</button>
+                </div>
+              </div>
+
+              <!-- 視覺色塊句式條（4 格：受事 ＋ 畀 ＋ 施事 ＋ 動詞結果） -->
+              <div id="cueBarWrapper" class="space-y-2">
+                <div class="cue-blocks-grid items-stretch">
+                  <!-- 藍格：受事 -->
+                  <button id="cuePatient" type="button" class="cue-block bg-sky-500/20 border-2 border-sky-400 text-sky-100 flex flex-col items-center justify-center" title="點擊切換顯示受事提示">
+                    <span class="text-[10px] text-sky-300 font-bold">🔵 先講邊個</span>
+                    <span id="cuePatientText" class="text-xs sm:text-base tracking-wide">？？？</span>
+                  </button>
+
+                  <!-- 紫格：固定「畀」 -->
+                  <div class="cue-block bg-violet-600/35 border-2 border-violet-400 text-white flex flex-col items-center justify-center cursor-default">
+                    <span class="text-[10px] text-violet-200 font-bold">✨ 被動詞</span>
+                    <span class="text-base sm:text-xl font-black text-amber-300">畀</span>
+                  </div>
+
+                  <!-- 黃格：施事 -->
+                  <button id="cueAgent" type="button" class="cue-block bg-amber-500/20 border-2 border-amber-400 text-amber-100 flex flex-col items-center justify-center" title="點擊切換顯示施事提示">
+                    <span class="text-[10px] text-amber-300 font-bold">🟡 邊個整</span>
+                    <span id="cueAgentText" class="text-xs sm:text-base tracking-wide">？？？</span>
+                  </button>
+
+                  <!-- 綠格：動詞結果 -->
+                  <button id="cueVerb" type="button" class="cue-block bg-emerald-500/20 border-2 border-emerald-400 text-emerald-100 flex flex-col items-center justify-center" title="點擊切換顯示動詞提示">
+                    <span class="text-[10px] text-emerald-300 font-bold">🟢 點樣呀</span>
+                    <span id="cueVerbText" class="text-xs sm:text-base tracking-wide">？？？</span>
+                  </button>
+                </div>
+
+                <!-- 給孩子的簡單口頭引導提示 -->
+                <div class="bg-slate-900/75 border border-slate-700 rounded-xl px-2.5 py-1.5 flex items-start gap-2 text-[11px] sm:text-xs text-slate-300">
+                  <span class="text-sm shrink-0">💬</span>
+                  <p id="childTipText" class="leading-snug m-0"></p>
+                </div>
+              </div>
+
+              <!-- 純圖卡模式提示文字 -->
+              <div id="pureCardNotice" class="hidden text-center py-2 text-xs text-slate-400">
+                目前為「純圖卡」模式，鼓勵小朋友望住圖畫自己講出完整「畀」字句！
+              </div>
+            </div>
+
+            <!-- 畫布外部主要動作按鈕列 -->
+            <div class="grid grid-cols-2 gap-2">
+              <button id="speakBtn" type="button" class="btn-game btn-sky px-3 py-2.5 sm:py-3 text-xs sm:text-base">
+                <span>🔊</span><span>聽示範</span>
+              </button>
+
+              <button id="completeLevelBtn" type="button" class="btn-game btn-emerald px-3 py-2.5 sm:py-3 text-xs sm:text-base">
+                <span>⭐</span><span>講得好！過關</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 畫面 C：全部 20 關完成慶祝畫面 ==================== -->
+    <main id="victoryScreen" class="hidden flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
+      <div class="w-full max-w-lg bg-slate-800/95 border-4 border-amber-400 rounded-3xl p-6 text-center shadow-2xl animate-pop">
+        <div class="text-6xl mb-3">🏆</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-300 mb-2">太叻啦！探險大成功！</h2>
+        <p class="text-sm sm:text-base text-slate-200 mb-5 leading-relaxed">
+          你成功搵齊所有電源、照亮咗 20 個山洞，仲幫小明講晒所有「……畀……」被動句！
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="replayAllBtn" type="button" class="btn-game btn-gold px-6 py-3 text-sm sm:text-base w-full sm:w-auto">
+            <span>🔄</span><span>由第 1 關再玩一次</span>
+          </button>
+          <button id="victoryMapBtn" type="button" class="btn-game btn-violet px-6 py-3 text-sm sm:text-base w-full sm:w-auto">
+            <span>🗺️</span><span>揀指定關卡重溫</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 彈窗 1：成功搵到電源！開啟手電筒 ==================== -->
+  <div id="powerFoundModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-800 border-4 border-amber-400 rounded-3xl p-5 sm:p-6 text-center shadow-2xl animate-pop">
+      <div id="foundPowerEmoji" class="text-6xl mb-2">🔋</div>
+      <h3 id="foundPowerTitle" class="text-xl sm:text-2xl font-black text-amber-300 mb-1.5">搵到電池啦！</h3>
+      <p class="text-xs sm:text-sm text-slate-200 mb-5">
+        手電筒充滿電啦！快啲開著手電筒 <span class="text-amber-300 font-bold">🔦</span> 照入黑暗山洞，睇吓入面發生咩事！
+      </p>
+      <button id="openFlashlightBtn" type="button" class="btn-game btn-gold w-full py-3 text-base sm:text-lg">
+        <span>🔦</span><span>開啟手電筒照山洞！</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：20 關探險地圖 ==================== -->
+  <div id="mapModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[90dvh] bg-slate-800 border-2 border-slate-600 rounded-3xl p-4 sm:p-5 flex flex-col shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-amber-300">🗺️ 20 關探險地圖</h3>
+          <p class="text-xs text-slate-400">點選任何一關即可直接跳轉練習</p>
+        </div>
+        <button id="closeMapBtn" type="button" class="btn-game btn-slate px-3 py-1.5 text-xs sm:text-sm">✖ 關閉</button>
+      </div>
+      <div id="mapGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：pics 圖片管理員 ==================== -->
+  <div id="picsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[90dvh] bg-slate-800 border-2 border-slate-600 rounded-3xl p-4 sm:p-5 flex flex-col shadow-2xl animate-pop">
+      <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-sky-300">📂 pics 資料夾圖片管理</h3>
+          <p class="text-xs text-slate-400">自動讀取同層 <code class="text-amber-300">pics/1.jpg ~ 20.jpg</code>，亦可直接匯入或逐題更換</p>
+        </div>
+        <button id="closePicsBtn" type="button" class="btn-game btn-slate px-3 py-1.5 text-xs sm:text-sm">✖ 關閉</button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-3 shrink-0">
+        <button id="modalLoadMultiBtn" type="button" class="btn-game btn-emerald px-3.5 py-2 text-xs sm:text-sm flex-1">
+          <span>🖼️</span><span>多選圖片匯入（平板適用）</span>
+        </button>
+        <button id="modalLoadFolderBtn" type="button" class="btn-game btn-sky px-3.5 py-2 text-xs sm:text-sm flex-1">
+          <span>📂</span><span>整個 pics 資料夾（電腦適用）</span>
+        </button>
+      </div>
+
+      <div id="picsListGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 隱藏檔案選取器 -->
+  <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" class="hidden" />
+  <input id="multiFileInput" type="file" multiple accept="image/*" class="hidden" />
+  <input id="singleFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- 非阻斷式提示訊息盒（取代 alert） -->
+  <div id="toastBox" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border-2 border-amber-400 text-amber-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-2xl opacity-0 transition-opacity duration-200 text-center max-w-[90vw]"></div>
+
+  <script>
+    /* =====================================================================
+       1. 遊戲資料設定：三組電源與 20 題日常被動句教學核心
+       ===================================================================== */
+    const POWER_SETS = [
+      {
+        key: 'battery',
+        name: '電池',
+        target: '🔋',
+        distractors: ['🍐', '🍏', '🟩', '🌳', '📗']
+      },
+      {
+        key: 'lightning',
+        name: '閃電',
+        target: '⚡',
+        distractors: ['🔥', '💫', '⭐', '🪐', '🎫', '🔔', '🐥']
+      },
+      {
+        key: 'plug',
+        name: '插蘇',
+        target: '🔌',
+        distractors: ['♟️', '🖤', '◼️', '▪️']
+      }
+    ];
+
+    // 20 關被動句目標資料（對應 pics/1.jpg ~ pics/20.jpg，結合香港日常粵語口語「畀」字句）
+    const LEVELS = [
+      { id: 1,  patient: '小明',     agent: '爸爸',   verb: '抛起咗',   sentence: '小明畀爸爸抛起咗。',     tip: '先講飛咗上半空嘅人：小明，係爸爸抛佢上去。', fallbackEmoji: '👨🏻🙌👦🏻' },
+      { id: 2,  patient: '小明',     agent: '小狗',   verb: '追住',     sentence: '小明畀小狗追住。',       tip: '先講喺前面跑嘅人：小明，係小狗喺後面追住佢。', fallbackEmoji: '🏃🏻‍♂️🐕' },
+      { id: 3,  patient: '小明',     agent: '貓仔',   verb: '爪傷咗',   sentence: '小明畀貓仔爪傷咗。',     tip: '先講整親痛痛嘅人：小明，係貓仔爪傷佢。', fallbackEmoji: '👦🏻🩹🐈' },
+      { id: 4,  patient: '小明',     agent: '老師',   verb: '讚',       sentence: '小明畀老師讚。',         tip: '先講好威威嘅人：小明，係老師豎手指公讚佢。', fallbackEmoji: '👦🏻👍👩🏻‍🏫' },
+      { id: 5,  patient: '小明',     agent: '大雨',   verb: '淋濕咗',   sentence: '小明畀大雨淋濕咗。',     tip: '先講濕晒嘅人：小明，係天上嘅大雨淋濕佢。', fallbackEmoji: '🌧️👦🏻💧' },
+      { id: 6,  patient: '小明',     agent: '青蛙',   verb: '嚇親',     sentence: '小明畀青蛙嚇親。',       tip: '先講嚇到跳起嘅人：小明，係青蛙跳出嚟嚇親佢。', fallbackEmoji: '👦🏻😱🐸' },
+      { id: 7,  patient: '小明',     agent: '媽媽',   verb: '錫咗',     sentence: '小明畀媽媽錫咗。',       tip: '先講面珠紅晒嘅人：小明，係媽媽錫佢一啖。', fallbackEmoji: '👦🏻❤️👩🏻' },
+      { id: 8,  patient: '小明',     agent: '細佬',   verb: '推跌咗',   sentence: '小明畀細佬推跌咗。',     tip: '先講跌低嘅人：小明，係細佬推佢跌低。', fallbackEmoji: '👦🏻💫🧒🏻' },
+      { id: 9,  patient: '小明',     agent: '大象',   verb: '噴濕咗',   sentence: '小明畀大象噴濕咗。',     tip: '先講變落湯雞嘅人：小明，係大象噴水整濕佢。', fallbackEmoji: '👦🏻💦🐘' },
+      { id: 10, patient: '小明',     agent: '同學',   verb: '捉住咗',   sentence: '小明畀同學捉住咗。',     tip: '先講走唔甩嘅人：小明，係同學伸手捉實佢。', fallbackEmoji: '👦🏻🏃🏻‍♀️' },
+      { id: 11, patient: '小明',     agent: '紙飛機', verb: '掟中咗',   sentence: '小明畀紙飛機掟中咗。',   tip: '先講額頭中招嘅人：小明，係紙飛機撞正佢。', fallbackEmoji: '👦🏻✈️✨' },
+      { id: 12, patient: '小明',     agent: '哥哥',   verb: '孭起咗',   sentence: '小明畀哥哥孭起咗。',     tip: '先講喺背脊上面嘅人：小明，係哥哥孭起佢行。', fallbackEmoji: '👦🏻🧑🏻' },
+      { id: 13, patient: '小明',     agent: '家姐',   verb: '叫醒咗',   sentence: '小明畀家姐叫醒咗。',     tip: '先講啱啱張開眼嘅人：小明，係家姐搖佢起身。', fallbackEmoji: '🛌👦🏻👧🏻' },
+      { id: 14, patient: '座積木屋', agent: '小明',   verb: '撞爛咗',   sentence: '座積木屋畀小明撞爛咗。', tip: '先講散晒嘅物件：座積木屋，係小明撞爛咗。', fallbackEmoji: '🧱💥🚲' },
+      { id: 15, patient: '隻襪',     agent: '小狗',   verb: '咬住咗',   sentence: '隻襪畀小狗咬住咗。',     tip: '先講俾狗咬嘅物件：隻襪，係小狗死死咬住。', fallbackEmoji: '🧦🐶' },
+      { id: 16, patient: '架玩具車', agent: '小明',   verb: '整爛咗',   sentence: '架玩具車畀小明整爛咗。', tip: '先講甩晒轆嘅物件：架玩具車，係小明整爛咗。', fallbackEmoji: '🚗🔧👦🏻' },
+      { id: 17, patient: '杯牛奶',   agent: '小明',   verb: '倒瀉咗',   sentence: '杯牛奶畀小明倒瀉咗。',   tip: '先講流晒出檯嘅物件：杯牛奶，係小明倒瀉咗。', fallbackEmoji: '🥛💦👦🏻' },
+      { id: 18, patient: '頂帽',     agent: '大風',   verb: '吹走咗',   sentence: '頂帽畀大風吹走咗。',     tip: '先講飛上天嘅物件：頂帽，係大風吹走咗。', fallbackEmoji: '🧢💨👦🏻' },
+      { id: 19, patient: '件蛋糕',   agent: '小明',   verb: '食晒',     sentence: '件蛋糕畀小明食晒。',     tip: '先講唔見咗嘅食物：件蛋糕，係小明食清光。', fallbackEmoji: '🍰😋👦🏻' },
+      { id: 20, patient: '個波',     agent: '馬騮',   verb: '搶走咗',   sentence: '個波畀馬騮搶走咗。',     tip: '先講俾搶走嘅物件：個波，係馬騮伸手搶走。', fallbackEmoji: '🏐🐒👦🏻' }
+    ];
+
+    /* =====================================================================
+       2. 遊戲全域狀態
+       ===================================================================== */
+    const state = {
+      currentLevelIdx: 0,
+      phase: 'start', // 'start' | 'search' | 'reveal' | 'victory'
+      completedLevels: new Set(),
+      soundEnabled: true,
+      cueMode: 'scaffold', // 'none' | 'scaffold' | 'full'
+      revealedCues: { patient: false, agent: false, verb: false },
+      targetCellIdx: 0,
+      currentPowerSet: POWER_SETS[0],
+      // 手電筒即時光束狀態（只在照亮位置顯示圖片，絕無殘留）
+      pointerX: 0,
+      pointerY: 0,
+      pointerActive: false,
+      isTouchBeam: false,
+      // 自訂匯入的本地圖片 Blob URL（鍵為 level.id 1..20）
+      customImages: {},
+      pendingSingleUploadLevelId: null
+    };
+
+    /* =====================================================================
+       3. 音效引擎（Tone.js 為主，並內建 Web Audio API 安全退回）
+       ===================================================================== */
+    let toneSynth = null;
+    let fallbackAudioCtx = null;
+
+    function ensureAudioReady() {
+      if (!state.soundEnabled) return;
+      try {
+        if (window.Tone) {
+          if (Tone.context && Tone.context.state !== 'running') {
+            Tone.start().catch(() => {});
+          }
+          if (!toneSynth) {
+            toneSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.14, sustain: 0.08, release: 0.2 }
+            }).toDestination();
+            toneSynth.volume.value = -8;
+          }
+          return;
+        }
+      } catch (err) {
+        // 退回原生 Web Audio API
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && !fallbackAudioCtx) {
+          fallbackAudioCtx = new AudioCtx();
+        }
+        if (fallbackAudioCtx && fallbackAudioCtx.state === 'suspended') {
+          fallbackAudioCtx.resume().catch(() => {});
+        }
+      } catch (err) {
+        // 靜默略過
+      }
+    }
+
+    function playNotes(notes, duration = 0.14, spacing = 0.09) {
+      if (!state.soundEnabled) return;
+      ensureAudioReady();
+      try {
+        if (window.Tone && toneSynth) {
+          const now = Tone.now();
+          notes.forEach((note, idx) => {
+            toneSynth.triggerAttackRelease(note, duration, now + idx * spacing);
+          });
+          return;
+        }
+      } catch (err) {
+        // 使用後備發聲
+      }
+
+      try {
+        if (!fallbackAudioCtx) return;
+        const freqMap = { C4: 261.6, D4: 293.7, E4: 329.6, G4: 392.0, C5: 523.3, E5: 659.3, G5: 784.0, C6: 1046.5 };
+        const now = fallbackAudioCtx.currentTime;
+        notes.forEach((note, idx) => {
+          const osc = fallbackAudioCtx.createOscillator();
+          const gain = fallbackAudioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freqMap[note] || 440;
+          gain.gain.setValueAtTime(0.12, now + idx * spacing);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * spacing + duration);
+          osc.connect(gain);
+          gain.connect(fallbackAudioCtx.destination);
+          osc.start(now + idx * spacing);
+          osc.stop(now + idx * spacing + duration + 0.02);
+        });
+      } catch (err) {}
+    }
+
+    function playWrongSound() { playNotes(['D4'], 0.09, 0.05); }
+    function playFoundPowerSound() { playNotes(['C5', 'E5', 'G5', 'C6'], 0.14, 0.08); }
+    function playFlashlightSwitchSound() { playNotes(['G4', 'C5'], 0.09, 0.05); }
+    function playSuccessSound() { playNotes(['C5', 'E5', 'G5', 'E5', 'C6'], 0.16, 0.09); }
+    function playCueClickSound() { playNotes(['E5'], 0.08, 0.04); }
+
+    /* =====================================================================
+       4. 粵語語音朗讀與 Toast 訊息盒
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(message, duration = 2200) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = message;
+      box.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.style.opacity = '0';
+      }, duration);
+    }
+
+    function speakSentence(text) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('此瀏覽器未支援語音朗讀');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const hkVoice =
+          voices.find(v => /zh[-_]HK/i.test(v.lang)) ||
+          voices.find(v => /yue|cantonese|香港/i.test(v.name)) ||
+          voices.find(v => /zh/i.test(v.lang));
+        if (hkVoice) utter.voice = hkVoice;
+        utter.lang = hkVoice ? hkVoice.lang : 'zh-HK';
+        utter.rate = 0.88;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        showToast('未能播放語音示範');
+      }
+    }
+
+    /* =====================================================================
+       5. pics 圖片載入邏輯（支援同層 pics 資料夾與平板／電腦匯入）
+       ===================================================================== */
+    function loadSceneImage(level) {
+      const imgEl = document.getElementById('sceneImage');
+      const fallbackEl = document.getElementById('fallbackScene');
+
+      document.getElementById('fallbackEmoji').textContent = level.fallbackEmoji;
+      document.getElementById('fallbackTitle').textContent = `第 ${level.id} 題：${level.sentence}`;
+      document.getElementById('fallbackPathHint').innerHTML =
+        `未偵測到 <code class="bg-amber-200/80 px-1.5 py-0.5 rounded font-bold text-amber-950">pics/${level.id}.jpg</code>`;
+
+      // 若已手動匯入該題圖片，直接顯示
+      if (state.customImages[level.id]) {
+        imgEl.onload = () => {
+          imgEl.classList.remove('hidden');
+          fallbackEl.classList.add('hidden');
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+        };
+        imgEl.src = state.customImages[level.id];
+        return;
+      }
+
+      // 依序嘗試讀取 pics/{id}.jpg / .png / .jpeg / .webp
+      const candidates = [
+        `pics/${level.id}.jpg`,
+        `pics/${level.id}.png`,
+        `pics/${level.id}.jpeg`,
+        `pics/${level.id}.webp`
+      ];
+      let attempt = 0;
+
+      imgEl.onload = () => {
+        imgEl.classList.remove('hidden');
+        fallbackEl.classList.add('hidden');
+      };
+
+      imgEl.onerror = () => {
+        attempt += 1;
+        if (attempt < candidates.length) {
+          imgEl.src = candidates[attempt];
+        } else {
+          imgEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+        }
+      };
+
+      imgEl.src = candidates[0];
+    }
+
+    function updatePicsStatusBanner() {
+      const loadedCount = Object.keys(state.customImages).length;
+      const titleEl = document.getElementById('picsStatusTitle');
+      const subEl = document.getElementById('picsStatusSub');
+      if (loadedCount > 0) {
+        titleEl.innerHTML = `已成功匯入 <span class="text-emerald-300 font-black">${loadedCount} / 20</span> 張圖卡！`;
+        subEl.textContent = '你可以隨時按右上角「📂 圖片」檢視或更換任何一題圖卡';
+      } else {
+        titleEl.innerHTML = '預設讀取 <code class="text-amber-300">pics/1.jpg ~ 20.jpg</code>';
+        subEl.textContent = '平板可按「選取圖片」一次匯入；電腦可直接載入資料夾';
+      }
+    }
+
+    function handleBatchImageFiles(fileList) {
+      const imageFiles = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (imageFiles.length === 0) {
+        showToast('未找到圖片檔案，請重新選擇圖片');
+        return;
+      }
+
+      // 先依照檔名內的數字（1~20）自動配對，剩餘圖片按順序補入空位
+      const unmatched = [];
+      let assignedCount = 0;
+
+      imageFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+      imageFiles.forEach(file => {
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        const nums = baseName.match(/\d+/g);
+        let matchedId = null;
+        if (nums && nums.length > 0) {
+          const lastNum = parseInt(nums[nums.length - 1], 10);
+          if (lastNum >= 1 && lastNum <= LEVELS.length && !state.customImages[lastNum]) {
+            matchedId = lastNum;
+          }
+        }
+        if (matchedId) {
+          state.customImages[matchedId] = URL.createObjectURL(file);
+          assignedCount += 1;
+        } else {
+          unmatched.push(file);
+        }
+      });
+
+      unmatched.forEach(file => {
+        const emptyLevel = LEVELS.find(l => !state.customImages[l.id]);
+        if (emptyLevel) {
+          state.customImages[emptyLevel.id] = URL.createObjectURL(file);
+          assignedCount += 1;
+        }
+      });
+
+      updatePicsStatusBanner();
+      renderPicsModalList();
+      if (state.phase === 'reveal') {
+        loadSceneImage(LEVELS[state.currentLevelIdx]);
+      }
+      showToast(`已成功載入 ${assignedCount} 張圖卡！`);
+    }
+
+    /* =====================================================================
+       6. 階段一：10×10 Emoji 海生成與尋寶互動
+       ===================================================================== */
+    function buildEmojiGrid(level) {
+      const grid = document.getElementById('emojiGrid');
+      grid.innerHTML = '';
+
+      // 依關卡編號輪流使用三組電源（電池／閃電／插蘇）
+      const powerSet = POWER_SETS[(level.id - 1) % POWER_SETS.length];
+      state.currentPowerSet = powerSet;
+
+      document.getElementById('targetEmojiDisplay').textContent = powerSet.target;
+      document.getElementById('targetPromptText').textContent =
+        `快啲搵出隱藏嘅「${powerSet.name} ${powerSet.target}」！`;
+
+      // 隨機抽出 0~99 其中一格放置目標電源
+      const targetIdx = Math.floor(Math.random() * 100);
+      state.targetCellIdx = targetIdx;
+
+      for (let i = 0; i < 100; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-cell';
+        btn.dataset.index = String(i);
+
+        const isTarget = i === targetIdx;
+        const emoji = isTarget
+          ? powerSet.target
+          : powerSet.distractors[Math.floor(Math.random() * powerSet.distractors.length)];
+
+        btn.textContent = emoji;
+        btn.setAttribute('aria-label', isTarget ? powerSet.name : '干擾圖示');
+
+        btn.addEventListener('click', () => {
+          ensureAudioReady();
+          if (isTarget) {
+            btn.classList.add('found');
+            playFoundPowerSound();
+            document.getElementById('foundPowerEmoji').textContent = powerSet.target;
+            document.getElementById('foundPowerTitle').textContent = `搵到${powerSet.name}啦！`;
+            setTimeout(() => {
+              document.getElementById('powerFoundModal').classList.remove('hidden');
+            }, 260);
+          } else {
+            if (!btn.classList.contains('wrong')) {
+              btn.classList.add('wrong');
+              playWrongSound();
+            }
+          }
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function showGridHint() {
+      const cells = document.querySelectorAll('#emojiGrid .emoji-cell');
+      cells.forEach(c => c.classList.remove('hint-zone'));
+
+      const targetRow = Math.floor(state.targetCellIdx / 10);
+      const targetCol = state.targetCellIdx % 10;
+
+      // 高亮目標周圍 3x3 區域，協助小一學生收窄搜尋範圍
+      for (let r = Math.max(0, targetRow - 1); r <= Math.min(9, targetRow + 1); r++) {
+        for (let c = Math.max(0, targetCol - 1); c <= Math.min(9, targetCol + 1); c++) {
+          const idx = r * 10 + c;
+          const cell = cells[idx];
+          if (cell) cell.classList.add('hint-zone');
+        }
+      }
+      playCueClickSound();
+      showToast('✨ 電源就藏喺發光嘅格子入面！', 1800);
+    }
+
+    /* =====================================================================
+       7. 階段二：單頁免捲動尺寸自適應 ＋ 無殘影手電筒 Canvas（平板觸控＋滑鼠）
+       ===================================================================== */
+    const flashlightCanvas = document.getElementById('flashlightCanvas');
+    const ctx = flashlightCanvas.getContext('2d');
+
+    function fitLayoutToViewport() {
+      if (state.phase === 'search') {
+        const wrapper = document.getElementById('emojiBoardWrapper');
+        const box = document.getElementById('emojiBoardBox');
+        if (wrapper && box) {
+          const availW = wrapper.clientWidth;
+          const availH = wrapper.clientHeight;
+          if (availW > 0 && availH > 0) {
+            const size = Math.max(220, Math.min(availW, availH, 640));
+            box.style.width = `${Math.floor(size)}px`;
+            box.style.height = `${Math.floor(size)}px`;
+            const cellFont = Math.max(13, Math.floor((size / 10) * 0.56));
+            box.style.setProperty('--emoji-font-size', `${cellFont}px`);
+          }
+        }
+      } else if (state.phase === 'reveal') {
+        const stageWrap = document.getElementById('caveStageWrapper');
+        const stage = document.getElementById('caveStage');
+        if (stageWrap && stage) {
+          const availW = stageWrap.clientWidth;
+          const availH = stageWrap.clientHeight;
+          if (availW > 0 && availH > 0) {
+            const ratio = 4 / 3;
+            let w = availW;
+            let h = w / ratio;
+            if (h > availH) {
+              h = availH;
+              w = h * ratio;
+            }
+            w = Math.min(w, 760);
+            h = w / ratio;
+            stage.style.width = `${Math.floor(w)}px`;
+            stage.style.height = `${Math.floor(h)}px`;
+            resizeFlashlightCanvas();
+          }
+        }
+      }
+    }
+
+    function resizeFlashlightCanvas() {
+      const stage = document.getElementById('caveStage');
+      if (!stage || stage.clientWidth === 0 || stage.clientHeight === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      flashlightCanvas.width = Math.floor(stage.clientWidth * dpr);
+      flashlightCanvas.height = Math.floor(stage.clientHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawFlashlightOverlay();
+    }
+
+    function drawFlashlightOverlay() {
+      const stage = document.getElementById('caveStage');
+      if (!stage) return;
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. 鋪上 100% 不透明全黑遮罩（未照亮時圖片完全隱藏，絕不留殘影）
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#050814';
+      ctx.fillRect(0, 0, w, h);
+
+      const guidePill = document.getElementById('flashlightGuidePill');
+      if (!state.pointerActive) {
+        if (guidePill) guidePill.style.opacity = '1';
+        return;
+      }
+      if (guidePill) guidePill.style.opacity = '0';
+
+      // 2. 用 destination-out 僅在目前手電筒光束範圍挖出清晰畫面
+      const radiusFactor = state.isTouchBeam ? 0.32 : 0.29;
+      const beamRadius = Math.max(78, Math.min(w, h) * radiusFactor);
+
+      ctx.globalCompositeOperation = 'destination-out';
+      const beamGrad = ctx.createRadialGradient(
+        state.pointerX, state.pointerY, beamRadius * 0.2,
+        state.pointerX, state.pointerY, beamRadius
+      );
+      beamGrad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+      beamGrad.addColorStop(0.74, 'rgba(0, 0, 0, 0.95)');
+      beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.arc(state.pointerX, state.pointerY, beamRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 在光束外緣加上溫暖金黃色光環邊框
+      ctx.globalCompositeOperation = 'source-over';
+      const glowRing = ctx.createRadialGradient(
+        state.pointerX, state.pointerY, beamRadius * 0.65,
+        state.pointerX, state.pointerY, beamRadius * 1.04
+      );
+      glowRing.addColorStop(0, 'rgba(253, 224, 71, 0)');
+      glowRing.addColorStop(0.72, 'rgba(251, 191, 36, 0.22)');
+      glowRing.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = glowRing;
+      ctx.beginPath();
+      ctx.arc(state.pointerX, state.pointerY, beamRadius * 1.04, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function updateBeamPosition(clientX, clientY, isTouch = false) {
+      const rect = flashlightCanvas.getBoundingClientRect();
+      state.pointerX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      state.pointerY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      state.pointerActive = true;
+      state.isTouchBeam = isTouch;
+      drawFlashlightOverlay();
+    }
+
+    function turnOffBeam() {
+      if (!state.pointerActive) return;
+      state.pointerActive = false;
+      drawFlashlightOverlay();
+    }
+
+    // 專用平板觸控事件（阻擋瀏覽器捲動與雙擊放大）
+    let lastTouchTimestamp = 0;
+
+    function onCanvasTouchStart(e) {
+      e.preventDefault();
+      lastTouchTimestamp = Date.now();
+      ensureAudioReady();
+      if (e.touches && e.touches.length > 0) {
+        updateBeamPosition(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }
+
+    function onCanvasTouchMove(e) {
+      e.preventDefault();
+      lastTouchTimestamp = Date.now();
+      if (e.touches && e.touches.length > 0) {
+        updateBeamPosition(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }
+
+    function onCanvasTouchEnd(e) {
+      e.preventDefault();
+      lastTouchTimestamp = Date.now();
+      if (!e.touches || e.touches.length === 0) {
+        turnOffBeam();
+      }
+    }
+
+    flashlightCanvas.addEventListener('touchstart', onCanvasTouchStart, { passive: false });
+    flashlightCanvas.addEventListener('touchmove', onCanvasTouchMove, { passive: false });
+    flashlightCanvas.addEventListener('touchend', onCanvasTouchEnd, { passive: false });
+    flashlightCanvas.addEventListener('touchcancel', onCanvasTouchEnd, { passive: false });
+
+    // 桌面滑鼠互動（過濾平板觸控後派發的相容滑鼠事件）
+    flashlightCanvas.addEventListener('mousedown', e => {
+      if (Date.now() - lastTouchTimestamp < 600) return;
+      updateBeamPosition(e.clientX, e.clientY, false);
+    });
+    flashlightCanvas.addEventListener('mousemove', e => {
+      if (Date.now() - lastTouchTimestamp < 600) return;
+      updateBeamPosition(e.clientX, e.clientY, false);
+    });
+    flashlightCanvas.addEventListener('mouseleave', () => {
+      if (Date.now() - lastTouchTimestamp < 600) return;
+      turnOffBeam();
+    });
+
+    /* =====================================================================
+       8. 被動句視覺鷹架渲染與關卡切換
+       ===================================================================== */
+    function renderCueBar() {
+      const level = LEVELS[state.currentLevelIdx];
+      const bar = document.getElementById('cueBarWrapper');
+      const notice = document.getElementById('pureCardNotice');
+
+      document.querySelectorAll('.cue-mode-btn').forEach(btn => {
+        if (btn.dataset.cueMode === state.cueMode) {
+          btn.className = 'cue-mode-btn px-2 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black';
+        } else {
+          btn.className = 'cue-mode-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white';
+        }
+      });
+
+      if (state.cueMode === 'none') {
+        bar.classList.add('hidden');
+        notice.classList.remove('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      notice.classList.add('hidden');
+
+      const showFull = state.cueMode === 'full';
+      document.getElementById('cuePatientText').textContent =
+        (showFull || state.revealedCues.patient) ? level.patient : '？？？';
+      document.getElementById('cueAgentText').textContent =
+        (showFull || state.revealedCues.agent) ? level.agent : '？？？';
+      document.getElementById('cueVerbText').textContent =
+        (showFull || state.revealedCues.verb) ? level.verb : '？？？';
+      document.getElementById('childTipText').textContent = level.tip;
+    }
+
+    function updateHeaderAndProgress() {
+      const level = LEVELS[state.currentLevelIdx];
+      document.getElementById('starCounter').textContent = `${state.completedLevels.size} / ${LEVELS.length}`;
+      document.getElementById('levelBadge').textContent = `第 ${level.id} / ${LEVELS.length} 關`;
+      document.getElementById('progressBarFill').style.width = `${(level.id / LEVELS.length) * 100}%`;
+
+      const phaseBadge = document.getElementById('phaseBadge');
+      if (state.phase === 'search') {
+        phaseBadge.textContent = '階段一：搵電源';
+      } else if (state.phase === 'reveal') {
+        phaseBadge.textContent = '階段二：照山洞講句子';
+      }
+    }
+
+    function showScreen(target) {
+      state.phase = target;
+      const startEl = document.getElementById('startScreen');
+      const gameEl = document.getElementById('gameScreen');
+      const victoryEl = document.getElementById('victoryScreen');
+      const searchEl = document.getElementById('searchPhase');
+      const revealEl = document.getElementById('revealPhase');
+
+      startEl.classList.toggle('hidden', target !== 'start');
+      victoryEl.classList.toggle('hidden', target !== 'victory');
+      gameEl.classList.toggle('hidden', target !== 'search' && target !== 'reveal');
+
+      if (target === 'search') {
+        searchEl.classList.remove('hidden');
+        revealEl.classList.add('hidden');
+      } else if (target === 'reveal') {
+        searchEl.classList.add('hidden');
+        revealEl.classList.remove('hidden');
+      }
+      updateHeaderAndProgress();
+    }
+
+    function startLevel(levelIndex) {
+      state.currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, levelIndex));
+      state.revealedCues = { patient: false, agent: false, verb: false };
+      state.pointerActive = false;
+      const level = LEVELS[state.currentLevelIdx];
+
+      showScreen('search');
+      buildEmojiGrid(level);
+
+      requestAnimationFrame(() => {
+        fitLayoutToViewport();
+      });
+    }
+
+    function enterRevealPhase() {
+      const level = LEVELS[state.currentLevelIdx];
+      document.getElementById('powerFoundModal').classList.add('hidden');
+      playFlashlightSwitchSound();
+
+      loadSceneImage(level);
+      showScreen('reveal');
+      state.pointerActive = false;
+      renderCueBar();
+
+      requestAnimationFrame(() => {
+        fitLayoutToViewport();
+      });
+    }
+
+    function completeCurrentLevel() {
+      const level = LEVELS[state.currentLevelIdx];
+      state.completedLevels.add(level.id);
+      playSuccessSound();
+      launchConfetti();
+      updateHeaderAndProgress();
+
+      if (state.currentLevelIdx + 1 < LEVELS.length) {
+        showToast(`⭐ 太叻啦！「${level.sentence}」準備進入第 ${level.id + 1} 關！`, 1500);
+        setTimeout(() => {
+          startLevel(state.currentLevelIdx + 1);
+        }, 1200);
+      } else {
+        setTimeout(() => {
+          showScreen('victory');
+          launchConfetti();
+        }, 900);
+      }
+    }
+
+    /* =====================================================================
+       9. 地圖與圖片管理彈窗
+       ===================================================================== */
+    function renderMapModal() {
+      const grid = document.getElementById('mapGrid');
+      grid.innerHTML = '';
+      LEVELS.forEach((level, idx) => {
+        const done = state.completedLevels.has(level.id);
+        const current = idx === state.currentLevelIdx && (state.phase === 'search' || state.phase === 'reveal');
+        const pSet = POWER_SETS[(level.id - 1) % POWER_SETS.length];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rounded-2xl p-2 border-2 text-center transition cursor-pointer ${
+          current
+            ? 'bg-amber-400/25 border-amber-400 text-amber-200'
+            : done
+              ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-100'
+              : 'bg-slate-900/80 border-slate-700 text-slate-200 hover:border-sky-400'
+        }`;
+        btn.innerHTML = `
+          <div class="text-xs font-black">第 ${level.id} 關</div>
+          <div class="text-xl my-0.5">${done ? '⭐' : pSet.target}</div>
+          <div class="text-[11px] truncate opacity-85">${level.verb}</div>
+        `;
+        btn.addEventListener('click', () => {
+          document.getElementById('mapModal').classList.add('hidden');
+          startLevel(idx);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderPicsModalList() {
+      const grid = document.getElementById('picsListGrid');
+      grid.innerHTML = '';
+      LEVELS.forEach(level => {
+        const hasCustom = Boolean(state.customImages[level.id]);
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/80 border border-slate-700 rounded-2xl p-2 flex flex-col justify-between gap-1.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-black text-amber-300">#${level.id}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full ${hasCustom ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-700 text-slate-300'}">
+              ${hasCustom ? '已匯入' : 'pics/'}
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-200 font-bold leading-snug line-clamp-2">${level.sentence}</div>
+          <button type="button" class="btn-game btn-slate py-1 text-[11px] w-full">更換圖片</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          state.pendingSingleUploadLevelId = level.id;
+          const singleInput = document.getElementById('singleFileInput');
+          singleInput.value = '';
+          singleInput.click();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* =====================================================================
+       10. 過關慶祝紙碎動畫
+       ===================================================================== */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiFrameId = null;
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ['#fde047', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb923c'];
+      confettiPieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 140,
+        size: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2
+      }));
+
+      if (confettiFrameId) cancelAnimationFrame(confettiFrameId);
+      const step = () => {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = false;
+        confettiPieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < confettiCanvas.height + 24) {
+            alive = true;
+            cCtx.save();
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate(p.rot);
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            cCtx.restore();
+          }
+        });
+        if (alive) {
+          confettiFrameId = requestAnimationFrame(step);
+        } else {
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      };
+      confettiFrameId = requestAnimationFrame(step);
+    }
+
+    /* =====================================================================
+       11. 綁定所有互動按鈕與視窗尺寸事件
+       ===================================================================== */
+    function bindEvents() {
+      // 開始遊戲
+      document.getElementById('startGameBtn').addEventListener('click', () => {
+        ensureAudioReady();
+        playFlashlightSwitchSound();
+        startLevel(0);
+      });
+
+      // 音效開關
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        showToast(state.soundEnabled ? '已開啟遊戲音效' : '已靜音');
+      });
+
+      // 上關／下關快捷切換
+      document.getElementById('prevLevelBtn').addEventListener('click', () => {
+        if (state.currentLevelIdx > 0) startLevel(state.currentLevelIdx - 1);
+      });
+      document.getElementById('nextLevelQuickBtn').addEventListener('click', () => {
+        if (state.currentLevelIdx + 1 < LEVELS.length) startLevel(state.currentLevelIdx + 1);
+      });
+
+      // 階段一：提示與重排
+      document.getElementById('hintBtn').addEventListener('click', showGridHint);
+      document.getElementById('shuffleGridBtn').addEventListener('click', () => {
+        playCueClickSound();
+        buildEmojiGrid(LEVELS[state.currentLevelIdx]);
+      });
+
+      // 彈窗：開啟手電筒進入階段二
+      document.getElementById('openFlashlightBtn').addEventListener('click', enterRevealPhase);
+
+      // 階段二：視覺提示層級切換
+      document.querySelectorAll('.cue-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cueMode = btn.dataset.cueMode;
+          playCueClickSound();
+          renderCueBar();
+          requestAnimationFrame(fitLayoutToViewport);
+        });
+      });
+
+      // 點擊單一色塊逐格翻開提示
+      document.getElementById('cuePatient').addEventListener('click', () => {
+        state.revealedCues.patient = !state.revealedCues.patient;
+        playCueClickSound();
+        renderCueBar();
+      });
+      document.getElementById('cueAgent').addEventListener('click', () => {
+        state.revealedCues.agent = !state.revealedCues.agent;
+        playCueClickSound();
+        renderCueBar();
+      });
+      document.getElementById('cueVerb').addEventListener('click', () => {
+        state.revealedCues.verb = !state.revealedCues.verb;
+        playCueClickSound();
+        renderCueBar();
+      });
+
+      // 聽示範與過關
+      document.getElementById('speakBtn').addEventListener('click', () => {
+        const level = LEVELS[state.currentLevelIdx];
+        speakSentence(level.sentence);
+      });
+      document.getElementById('completeLevelBtn').addEventListener('click', completeCurrentLevel);
+
+      // 地圖彈窗
+      document.getElementById('openMapBtn').addEventListener('click', () => {
+        renderMapModal();
+        document.getElementById('mapModal').classList.remove('hidden');
+      });
+      document.getElementById('closeMapBtn').addEventListener('click', () => {
+        document.getElementById('mapModal').classList.add('hidden');
+      });
+
+      // 圖片管理彈窗與匯入按鈕
+      const folderInput = document.getElementById('folderInput');
+      const multiFileInput = document.getElementById('multiFileInput');
+      const singleFileInput = document.getElementById('singleFileInput');
+
+      document.getElementById('openPicsBtn').addEventListener('click', () => {
+        renderPicsModalList();
+        document.getElementById('picsModal').classList.remove('hidden');
+      });
+      document.getElementById('closePicsBtn').addEventListener('click', () => {
+        document.getElementById('picsModal').classList.add('hidden');
+      });
+
+      const triggerMulti = () => { multiFileInput.value = ''; multiFileInput.click(); };
+      const triggerFolder = () => { folderInput.value = ''; folderInput.click(); };
+
+      document.getElementById('startLoadMultiBtn').addEventListener('click', triggerMulti);
+      document.getElementById('startLoadFolderBtn').addEventListener('click', triggerFolder);
+      document.getElementById('modalLoadMultiBtn').addEventListener('click', triggerMulti);
+      document.getElementById('modalLoadFolderBtn').addEventListener('click', triggerFolder);
+
+      folderInput.addEventListener('change', e => handleBatchImageFiles(e.target.files));
+      multiFileInput.addEventListener('change', e => handleBatchImageFiles(e.target.files));
+      singleFileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !state.pendingSingleUploadLevelId) return;
+        const levelId = state.pendingSingleUploadLevelId;
+        state.customImages[levelId] = URL.createObjectURL(file);
+        updatePicsStatusBanner();
+        renderPicsModalList();
+        if (state.phase === 'reveal' && LEVELS[state.currentLevelIdx].id === levelId) {
+          loadSceneImage(LEVELS[state.currentLevelIdx]);
+        }
+        showToast(`已更換第 ${levelId} 題圖卡！`);
+      });
+
+      // 全部通關畫面按鈕
+      document.getElementById('replayAllBtn').addEventListener('click', () => {
+        state.completedLevels.clear();
+        startLevel(0);
+      });
+      document.getElementById('victoryMapBtn').addEventListener('click', () => {
+        renderMapModal();
+        document.getElementById('mapModal').classList.remove('hidden');
+      });
+
+      // 平板首次觸碰畫面自動解鎖音效
+      document.addEventListener('touchstart', () => ensureAudioReady(), { once: true, passive: true });
+
+      // 視窗尺寸或平板旋轉改變時重新計算單頁免捲動尺寸
+      const handleViewportResize = () => {
+        requestAnimationFrame(fitLayoutToViewport);
+      };
+      window.addEventListener('resize', handleViewportResize);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(fitLayoutToViewport, 180);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportResize);
+      }
+    }
+
+    // 頁面完全載入後初始化
+    window.onload = function () {
+      bindEvents();
+      updateHeaderAndProgress();
+      updatePicsStatusBanner();
+      fitLayoutToViewport();
+    };
+  </script>
+</body>
+</html>
