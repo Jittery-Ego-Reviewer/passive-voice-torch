@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>被動句</title>
+  <title>暗黑大探險：被動句手電筒尋寶</title>
 
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -294,6 +294,11 @@
       transform: scale(0.96);
     }
 
+    .cue-block.cue-active {
+      transform: scale(1.04);
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.9), 0 0 18px rgba(253, 224, 71, 0.45);
+    }
+
     /* 慶祝紙碎畫布 */
     #confettiCanvas {
       position: fixed;
@@ -365,14 +370,14 @@
     <main id="startScreen" class="flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
       <div class="w-full max-w-2xl max-h-full overflow-y-auto bg-slate-800/90 border-4 border-amber-400/70 rounded-3xl p-4 sm:p-6 shadow-2xl text-center">
         <div class="inline-flex items-center justify-center gap-1.5 bg-slate-950/80 border border-amber-400/50 rounded-full px-3.5 py-1 text-xs font-bold text-amber-300 mb-2.5">
-          <span>🔋</span><span>⚡</span><span>🔌</span><span>＋</span><span>🔦</span><span>探險任務</span>
+          <span>🔋</span><span>⚡</span><span>🔌</span><span>＋</span><span>🔦</span><span>言語治療探險任務</span>
         </div>
 
         <h2 class="text-xl sm:text-3xl font-black text-white mb-1.5 tracking-tight">
           暗黑大探險！
         </h2>
         <p class="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto mb-4 leading-relaxed">
-          好黑呀！先喺 100 格 Emoji 海入面搵出電源，再開啟手電筒 <span class="text-amber-300 font-black">🔦</span> 照亮圖畫，幫小明講出正確嘅「<span class="text-amber-300 font-black">……畀……</span>」句子！
+          周圍漆黑一片呀！先喺 100 格 Emoji 海入面搵出電源，再開啟手電筒 <span class="text-amber-300 font-black">🔦</span> 照亮圖畫，幫小明講出正確嘅「<span class="text-amber-300 font-black">……畀……</span>」句子！
         </p>
 
         <!-- 三步驟視覺說明 -->
@@ -384,7 +389,7 @@
           </div>
           <div class="bg-slate-900/75 border-2 border-slate-700 rounded-2xl p-2.5 text-center">
             <div class="text-xl sm:text-2xl mb-0.5">🔦</div>
-            <div class="text-xs sm:text-sm font-black text-amber-300">2. 照明</div>
+            <div class="text-xs sm:text-sm font-black text-amber-300">2. 照亮圖畫</div>
             <div class="text-[11px] text-slate-300">手指滑動睇圖片</div>
           </div>
           <div class="bg-slate-900/75 border-2 border-slate-700 rounded-2xl p-2.5 text-center">
@@ -447,7 +452,7 @@
         </div>
       </section>
 
-      <!-- ========== 階段一：搵電源 ========== -->
+      <!-- ========== 階段一：10×10 Emoji 海搵電源 ========== -->
       <section id="searchPhase" class="flex-1 min-h-0 overflow-hidden">
         <div class="stage-split">
           <!-- 任務指令與操作側欄／頂欄 -->
@@ -483,10 +488,10 @@
         </div>
       </section>
 
-      <!-- ========== 階段二：手電筒照明 ＋ 被動句練習 ========== -->
+      <!-- ========== 階段二：手電筒照亮暗室 ＋ 被動句練習 ========== -->
       <section id="revealPhase" class="hidden flex-1 min-h-0 overflow-hidden">
         <div class="stage-split">
-          <!-- 左側／上方：黑暗山洞與手電筒探照燈畫布自動適配區 -->
+          <!-- 左側／上方：暗黑畫面與手電筒探照燈畫布自動適配區 -->
           <div id="caveStageWrapper" class="flex-1 min-h-0 min-w-0 w-full h-full flex items-center justify-center">
             <div id="caveStage" class="cave-stage">
               <!-- 底層：pics 資料夾／匯入圖片 -->
@@ -531,44 +536,43 @@
                 </div>
 
                 <div class="inline-flex bg-slate-950/90 p-0.5 rounded-xl border border-slate-700 text-[11px] sm:text-xs font-bold">
-                  <button type="button" data-cue-mode="none" class="cue-mode-btn px-2 py-1 rounded-lg transition text-slate-300">純圖卡</button>
-                  <button type="button" data-cue-mode="scaffold" class="cue-mode-btn px-2 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black">色塊提示</button>
-                  <button type="button" data-cue-mode="full" class="cue-mode-btn px-2 py-1 rounded-lg transition text-slate-300">完整例句</button>
+                  <button type="button" data-cue-mode="none" class="cue-mode-btn px-2.5 py-1 rounded-lg transition text-slate-300">純圖卡</button>
+                  <button type="button" data-cue-mode="scaffold" class="cue-mode-btn px-2.5 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black">色塊提示</button>
                 </div>
               </div>
 
-              <!-- 視覺色塊句式條（4 格：受事 ＋ 畀 ＋ 施事 ＋ 動詞結果） -->
+              <!-- 視覺色塊句式條（4 格通用鷹架：受事 ＋ 畀 ＋ 施事 ＋ 動詞結果，點擊可發光引導次序） -->
               <div id="cueBarWrapper" class="space-y-2">
                 <div class="cue-blocks-grid items-stretch">
                   <!-- 藍格：受事 -->
-                  <button id="cuePatient" type="button" class="cue-block bg-sky-500/20 border-2 border-sky-400 text-sky-100 flex flex-col items-center justify-center" title="點擊切換顯示受事提示">
-                    <span class="text-[10px] text-sky-300 font-bold">🔵 先講邊個</span>
-                    <span id="cuePatientText" class="text-xs sm:text-base tracking-wide">？？？</span>
+                  <button id="cuePatient" type="button" class="cue-block bg-sky-500/20 border-2 border-sky-400 text-sky-100 flex flex-col items-center justify-center" title="第一步：先講受影響嘅人或物件">
+                    <span class="text-[10px] text-sky-300 font-bold">1. 🔵 先講</span>
+                    <span class="text-xs sm:text-base tracking-wide">邊個？</span>
                   </button>
 
                   <!-- 紫格：固定「畀」 -->
-                  <div class="cue-block bg-violet-600/35 border-2 border-violet-400 text-white flex flex-col items-center justify-center cursor-default">
-                    <span class="text-[10px] text-violet-200 font-bold">✨ 被動詞</span>
+                  <button id="cuePassive" type="button" class="cue-block bg-violet-600/35 border-2 border-violet-400 text-white flex flex-col items-center justify-center" title="第二步：講出『畀』">
+                    <span class="text-[10px] text-violet-200 font-bold">2. ✨ 加上</span>
                     <span class="text-base sm:text-xl font-black text-amber-300">畀</span>
-                  </div>
+                  </button>
 
                   <!-- 黃格：施事 -->
-                  <button id="cueAgent" type="button" class="cue-block bg-amber-500/20 border-2 border-amber-400 text-amber-100 flex flex-col items-center justify-center" title="點擊切換顯示施事提示">
-                    <span class="text-[10px] text-amber-300 font-bold">🟡 邊個整</span>
-                    <span id="cueAgentText" class="text-xs sm:text-base tracking-wide">？？？</span>
+                  <button id="cueAgent" type="button" class="cue-block bg-amber-500/20 border-2 border-amber-400 text-amber-100 flex flex-col items-center justify-center" title="第三步：講邊個做動作">
+                    <span class="text-[10px] text-amber-300 font-bold">3. 🟡 再講</span>
+                    <span class="text-xs sm:text-base tracking-wide">邊個整？</span>
                   </button>
 
                   <!-- 綠格：動詞結果 -->
-                  <button id="cueVerb" type="button" class="cue-block bg-emerald-500/20 border-2 border-emerald-400 text-emerald-100 flex flex-col items-center justify-center" title="點擊切換顯示動詞提示">
-                    <span class="text-[10px] text-emerald-300 font-bold">🟢 點樣呀</span>
-                    <span id="cueVerbText" class="text-xs sm:text-base tracking-wide">？？？</span>
+                  <button id="cueVerb" type="button" class="cue-block bg-emerald-500/20 border-2 border-emerald-400 text-emerald-100 flex flex-col items-center justify-center" title="第四步：講發生咩事就完">
+                    <span class="text-[10px] text-emerald-300 font-bold">4. 🟢 最後</span>
+                    <span class="text-xs sm:text-base tracking-wide">點樣呀？</span>
                   </button>
                 </div>
 
-                <!-- 給孩子的簡單口頭引導提示 -->
+                <!-- 給孩子的通用被動句口頭引導 -->
                 <div class="bg-slate-900/75 border border-slate-700 rounded-xl px-2.5 py-1.5 flex items-start gap-2 text-[11px] sm:text-xs text-slate-300">
                   <span class="text-sm shrink-0">💬</span>
-                  <p id="childTipText" class="leading-snug m-0"></p>
+                  <p class="leading-snug m-0">先講「邊個受影響」→ 講「畀」→ 再講「邊個整」→ 最後講「點樣呀」就可以收句啦！</p>
                 </div>
               </div>
 
@@ -579,12 +583,8 @@
             </div>
 
             <!-- 畫布外部主要動作按鈕列 -->
-            <div class="grid grid-cols-2 gap-2">
-              <button id="speakBtn" type="button" class="btn-game btn-sky px-3 py-2.5 sm:py-3 text-xs sm:text-base">
-                <span>🔊</span><span>聽示範</span>
-              </button>
-
-              <button id="completeLevelBtn" type="button" class="btn-game btn-emerald px-3 py-2.5 sm:py-3 text-xs sm:text-base">
+            <div class="flex">
+              <button id="completeLevelBtn" type="button" class="btn-game btn-emerald px-4 py-2.5 sm:py-3 text-sm sm:text-base w-full">
                 <span>⭐</span><span>講得好！過關</span>
               </button>
             </div>
@@ -597,9 +597,9 @@
     <main id="victoryScreen" class="hidden flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
       <div class="w-full max-w-lg bg-slate-800/95 border-4 border-amber-400 rounded-3xl p-6 text-center shadow-2xl animate-pop">
         <div class="text-6xl mb-3">🏆</div>
-        <h2 class="text-2xl sm:text-3xl font-black text-amber-300 mb-2">太叻啦！探險大成功！</h2>
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-300 mb-2">太叻啦！暗黑大探險成功！</h2>
         <p class="text-sm sm:text-base text-slate-200 mb-5 leading-relaxed">
-          你成功搵齊所有電源、照亮咗 20 個山洞，仲幫小明講晒所有「……畀……」被動句！
+          你成功搵齊所有電源、照亮咗 20 張暗黑圖卡，仲幫小明講晒所有「……畀……」被動句！
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button id="replayAllBtn" type="button" class="btn-game btn-gold px-6 py-3 text-sm sm:text-base w-full sm:w-auto">
@@ -619,10 +619,10 @@
       <div id="foundPowerEmoji" class="text-6xl mb-2">🔋</div>
       <h3 id="foundPowerTitle" class="text-xl sm:text-2xl font-black text-amber-300 mb-1.5">搵到電池啦！</h3>
       <p class="text-xs sm:text-sm text-slate-200 mb-5">
-        手電筒充滿電啦！快啲開著手電筒 <span class="text-amber-300 font-bold">🔦</span> 照入黑暗山洞，睇吓入面發生咩事！
+        手電筒充滿電啦！快啲開著手電筒 <span class="text-amber-300 font-bold">🔦</span> 照亮暗黑畫面，睇吓入面發生咩事！
       </p>
       <button id="openFlashlightBtn" type="button" class="btn-game btn-gold w-full py-3 text-base sm:text-lg">
-        <span>🔦</span><span>開啟手電筒照山洞！</span>
+        <span>🔦</span><span>開啟手電筒照亮畫面！</span>
       </button>
     </div>
   </div>
@@ -698,29 +698,10 @@
       }
     ];
 
-    // 20 關被動句目標資料（對應 pics/1.jpg ~ pics/20.jpg，結合香港日常粵語口語「畀」字句）
-    const LEVELS = [
-      { id: 1,  patient: '小明',     agent: '爸爸',   verb: '抛起咗',   sentence: '小明畀爸爸抛起咗。',     tip: '先講飛咗上半空嘅人：小明，係爸爸抛佢上去。', fallbackEmoji: '👨🏻🙌👦🏻' },
-      { id: 2,  patient: '小明',     agent: '小狗',   verb: '追住',     sentence: '小明畀小狗追住。',       tip: '先講喺前面跑嘅人：小明，係小狗喺後面追住佢。', fallbackEmoji: '🏃🏻‍♂️🐕' },
-      { id: 3,  patient: '小明',     agent: '貓仔',   verb: '爪傷咗',   sentence: '小明畀貓仔爪傷咗。',     tip: '先講整親痛痛嘅人：小明，係貓仔爪傷佢。', fallbackEmoji: '👦🏻🩹🐈' },
-      { id: 4,  patient: '小明',     agent: '老師',   verb: '讚',       sentence: '小明畀老師讚。',         tip: '先講好威威嘅人：小明，係老師豎手指公讚佢。', fallbackEmoji: '👦🏻👍👩🏻‍🏫' },
-      { id: 5,  patient: '小明',     agent: '大雨',   verb: '淋濕咗',   sentence: '小明畀大雨淋濕咗。',     tip: '先講濕晒嘅人：小明，係天上嘅大雨淋濕佢。', fallbackEmoji: '🌧️👦🏻💧' },
-      { id: 6,  patient: '小明',     agent: '青蛙',   verb: '嚇親',     sentence: '小明畀青蛙嚇親。',       tip: '先講嚇到跳起嘅人：小明，係青蛙跳出嚟嚇親佢。', fallbackEmoji: '👦🏻😱🐸' },
-      { id: 7,  patient: '小明',     agent: '媽媽',   verb: '錫咗',     sentence: '小明畀媽媽錫咗。',       tip: '先講面珠紅晒嘅人：小明，係媽媽錫佢一啖。', fallbackEmoji: '👦🏻❤️👩🏻' },
-      { id: 8,  patient: '小明',     agent: '細佬',   verb: '推跌咗',   sentence: '小明畀細佬推跌咗。',     tip: '先講跌低嘅人：小明，係細佬推佢跌低。', fallbackEmoji: '👦🏻💫🧒🏻' },
-      { id: 9,  patient: '小明',     agent: '大象',   verb: '噴濕咗',   sentence: '小明畀大象噴濕咗。',     tip: '先講變落湯雞嘅人：小明，係大象噴水整濕佢。', fallbackEmoji: '👦🏻💦🐘' },
-      { id: 10, patient: '小明',     agent: '同學',   verb: '捉住咗',   sentence: '小明畀同學捉住咗。',     tip: '先講走唔甩嘅人：小明，係同學伸手捉實佢。', fallbackEmoji: '👦🏻🏃🏻‍♀️' },
-      { id: 11, patient: '小明',     agent: '紙飛機', verb: '掟中咗',   sentence: '小明畀紙飛機掟中咗。',   tip: '先講額頭中招嘅人：小明，係紙飛機撞正佢。', fallbackEmoji: '👦🏻✈️✨' },
-      { id: 12, patient: '小明',     agent: '哥哥',   verb: '孭起咗',   sentence: '小明畀哥哥孭起咗。',     tip: '先講喺背脊上面嘅人：小明，係哥哥孭起佢行。', fallbackEmoji: '👦🏻🧑🏻' },
-      { id: 13, patient: '小明',     agent: '家姐',   verb: '叫醒咗',   sentence: '小明畀家姐叫醒咗。',     tip: '先講啱啱張開眼嘅人：小明，係家姐搖佢起身。', fallbackEmoji: '🛌👦🏻👧🏻' },
-      { id: 14, patient: '座積木屋', agent: '小明',   verb: '撞爛咗',   sentence: '座積木屋畀小明撞爛咗。', tip: '先講散晒嘅物件：座積木屋，係小明撞爛咗。', fallbackEmoji: '🧱💥🚲' },
-      { id: 15, patient: '隻襪',     agent: '小狗',   verb: '咬住咗',   sentence: '隻襪畀小狗咬住咗。',     tip: '先講俾狗咬嘅物件：隻襪，係小狗死死咬住。', fallbackEmoji: '🧦🐶' },
-      { id: 16, patient: '架玩具車', agent: '小明',   verb: '整爛咗',   sentence: '架玩具車畀小明整爛咗。', tip: '先講甩晒轆嘅物件：架玩具車，係小明整爛咗。', fallbackEmoji: '🚗🔧👦🏻' },
-      { id: 17, patient: '杯牛奶',   agent: '小明',   verb: '倒瀉咗',   sentence: '杯牛奶畀小明倒瀉咗。',   tip: '先講流晒出檯嘅物件：杯牛奶，係小明倒瀉咗。', fallbackEmoji: '🥛💦👦🏻' },
-      { id: 18, patient: '頂帽',     agent: '大風',   verb: '吹走咗',   sentence: '頂帽畀大風吹走咗。',     tip: '先講飛上天嘅物件：頂帽，係大風吹走咗。', fallbackEmoji: '🧢💨👦🏻' },
-      { id: 19, patient: '件蛋糕',   agent: '小明',   verb: '食晒',     sentence: '件蛋糕畀小明食晒。',     tip: '先講唔見咗嘅食物：件蛋糕，係小明食清光。', fallbackEmoji: '🍰😋👦🏻' },
-      { id: 20, patient: '個波',     agent: '馬騮',   verb: '搶走咗',   sentence: '個波畀馬騮搶走咗。',     tip: '先講俾搶走嘅物件：個波，係馬騮伸手搶走。', fallbackEmoji: '🏐🐒👦🏻' }
-    ];
+    // 20 關探險關卡清單（對應 pics/1.jpg ~ pics/20.jpg，不綁定固定例句，可自由配搭任何圖卡）
+    const LEVELS = Array.from({ length: 20 }, (_, idx) => ({
+      id: idx + 1
+    }));
 
     /* =====================================================================
        2. 遊戲全域狀態
@@ -730,8 +711,7 @@
       phase: 'start', // 'start' | 'search' | 'reveal' | 'victory'
       completedLevels: new Set(),
       soundEnabled: true,
-      cueMode: 'scaffold', // 'none' | 'scaffold' | 'full'
-      revealedCues: { patient: false, agent: false, verb: false },
+      cueMode: 'scaffold', // 'none' | 'scaffold'
       targetCellIdx: 0,
       currentPowerSet: POWER_SETS[0],
       // 手電筒即時光束狀態（只在照亮位置顯示圖片，絕無殘留）
@@ -745,86 +725,107 @@
     };
 
     /* =====================================================================
-       3. 音效引擎（Tone.js 為主，並內建 Web Audio API 安全退回）
+       3. 輕快遊戲音效系統（優先使用 Tone.js，離線或受限時自動切換原生 Web Audio API）
        ===================================================================== */
-    let toneSynth = null;
+    let synth = null;
     let fallbackAudioCtx = null;
 
     function ensureAudioReady() {
       if (!state.soundEnabled) return;
       try {
-        if (window.Tone) {
+        if (typeof Tone !== 'undefined') {
           if (Tone.context && Tone.context.state !== 'running') {
             Tone.start().catch(() => {});
           }
-          if (!toneSynth) {
-            toneSynth = new Tone.PolySynth(Tone.Synth, {
+          if (!synth) {
+            synth = new Tone.PolySynth(Tone.Synth, {
               oscillator: { type: 'triangle' },
-              envelope: { attack: 0.01, decay: 0.14, sustain: 0.08, release: 0.2 }
+              envelope: { attack: 0.01, decay: 0.14, sustain: 0.08, release: 0.25 }
             }).toDestination();
-            toneSynth.volume.value = -8;
+            synth.volume.value = -8;
           }
-          return;
+        } else {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx && !fallbackAudioCtx) {
+            fallbackAudioCtx = new AudioCtx();
+          }
+          if (fallbackAudioCtx && fallbackAudioCtx.state === 'suspended') {
+            fallbackAudioCtx.resume().catch(() => {});
+          }
         }
       } catch (err) {
-        // 退回原生 Web Audio API
-      }
-
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx && !fallbackAudioCtx) {
-          fallbackAudioCtx = new AudioCtx();
-        }
-        if (fallbackAudioCtx && fallbackAudioCtx.state === 'suspended') {
-          fallbackAudioCtx.resume().catch(() => {});
-        }
-      } catch (err) {
-        // 靜默略過
+        console.warn('Audio init warning:', err);
       }
     }
 
-    function playNotes(notes, duration = 0.14, spacing = 0.09) {
+    function playToneFallback(freq, duration = 0.12, type = 'triangle', delay = 0) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!fallbackAudioCtx) fallbackAudioCtx = new AudioCtx();
+        if (fallbackAudioCtx.state === 'suspended') fallbackAudioCtx.resume().catch(() => {});
+
+        const now = fallbackAudioCtx.currentTime + delay;
+        const osc = fallbackAudioCtx.createOscillator();
+        const gain = fallbackAudioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(fallbackAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (err) {
+        // 忽略不支援音效裝置的錯誤
+      }
+    }
+
+    function playNotes(notes, duration = '16n', stepSec = 0.09) {
       if (!state.soundEnabled) return;
       ensureAudioReady();
       try {
-        if (window.Tone && toneSynth) {
+        if (typeof Tone !== 'undefined' && synth) {
           const now = Tone.now();
-          notes.forEach((note, idx) => {
-            toneSynth.triggerAttackRelease(note, duration, now + idx * spacing);
+          notes.forEach((note, i) => {
+            synth.triggerAttackRelease(note, duration, now + i * stepSec);
           });
           return;
         }
       } catch (err) {
-        // 使用後備發聲
+        // 若 Tone.js 失敗則改用原生音效
       }
-
-      try {
-        if (!fallbackAudioCtx) return;
-        const freqMap = { C4: 261.6, D4: 293.7, E4: 329.6, G4: 392.0, C5: 523.3, E5: 659.3, G5: 784.0, C6: 1046.5 };
-        const now = fallbackAudioCtx.currentTime;
-        notes.forEach((note, idx) => {
-          const osc = fallbackAudioCtx.createOscillator();
-          const gain = fallbackAudioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.value = freqMap[note] || 440;
-          gain.gain.setValueAtTime(0.12, now + idx * spacing);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * spacing + duration);
-          osc.connect(gain);
-          gain.connect(fallbackAudioCtx.destination);
-          osc.start(now + idx * spacing);
-          osc.stop(now + idx * spacing + duration + 0.02);
-        });
-      } catch (err) {}
+      const noteFreqMap = {
+        G2: 98, A2: 110, C4: 261.6, D4: 293.7, E4: 329.6, G4: 392.0,
+        A4: 440.0, C5: 523.3, E5: 659.3, G5: 784.0, C6: 1046.5
+      };
+      notes.forEach((n, i) => {
+        playToneFallback(noteFreqMap[n] || 440, 0.14, 'triangle', i * stepSec);
+      });
     }
 
-    function playWrongSound() { playNotes(['D4'], 0.09, 0.05); }
-    function playFoundPowerSound() { playNotes(['C5', 'E5', 'G5', 'C6'], 0.14, 0.08); }
-    function playFlashlightSwitchSound() { playNotes(['G4', 'C5'], 0.09, 0.05); }
-    function playSuccessSound() { playNotes(['C5', 'E5', 'G5', 'E5', 'C6'], 0.16, 0.09); }
-    function playCueClickSound() { playNotes(['E5'], 0.08, 0.04); }
+    function playCueClickSound() {
+      playNotes(['E5'], '32n', 0.05);
+    }
+
+    function playWrongSound() {
+      playNotes(['A2', 'G2'], '16n', 0.07);
+    }
+
+    function playFoundPowerSound() {
+      playNotes(['C5', 'E5', 'G5', 'C6'], '16n', 0.08);
+    }
+
+    function playFlashlightSwitchSound() {
+      playNotes(['G4', 'C5'], '32n', 0.06);
+    }
+
+    function playSuccessSound() {
+      playNotes(['C5', 'E5', 'G5', 'C6'], '8n', 0.11);
+    }
 
     /* =====================================================================
-       4. 粵語語音朗讀與 Toast 訊息盒
+       4. Toast 提示訊息盒
        ===================================================================== */
     let toastTimer = null;
     function showToast(message, duration = 2200) {
@@ -838,29 +839,6 @@
       }, duration);
     }
 
-    function speakSentence(text) {
-      try {
-        if (!('speechSynthesis' in window)) {
-          showToast('此瀏覽器未支援語音朗讀');
-          return;
-        }
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        const voices = window.speechSynthesis.getVoices() || [];
-        const hkVoice =
-          voices.find(v => /zh[-_]HK/i.test(v.lang)) ||
-          voices.find(v => /yue|cantonese|香港/i.test(v.name)) ||
-          voices.find(v => /zh/i.test(v.lang));
-        if (hkVoice) utter.voice = hkVoice;
-        utter.lang = hkVoice ? hkVoice.lang : 'zh-HK';
-        utter.rate = 0.88;
-        utter.pitch = 1.05;
-        window.speechSynthesis.speak(utter);
-      } catch (err) {
-        showToast('未能播放語音示範');
-      }
-    }
-
     /* =====================================================================
        5. pics 圖片載入邏輯（支援同層 pics 資料夾與平板／電腦匯入）
        ===================================================================== */
@@ -868,8 +846,8 @@
       const imgEl = document.getElementById('sceneImage');
       const fallbackEl = document.getElementById('fallbackScene');
 
-      document.getElementById('fallbackEmoji').textContent = level.fallbackEmoji;
-      document.getElementById('fallbackTitle').textContent = `第 ${level.id} 題：${level.sentence}`;
+      document.getElementById('fallbackEmoji').textContent = '🖼️';
+      document.getElementById('fallbackTitle').textContent = `第 ${level.id} 題情景圖卡`;
       document.getElementById('fallbackPathHint').innerHTML =
         `未偵測到 <code class="bg-amber-200/80 px-1.5 py-0.5 rounded font-bold text-amber-950">pics/${level.id}.jpg</code>`;
 
@@ -1225,15 +1203,14 @@
        8. 被動句視覺鷹架渲染與關卡切換
        ===================================================================== */
     function renderCueBar() {
-      const level = LEVELS[state.currentLevelIdx];
       const bar = document.getElementById('cueBarWrapper');
       const notice = document.getElementById('pureCardNotice');
 
       document.querySelectorAll('.cue-mode-btn').forEach(btn => {
         if (btn.dataset.cueMode === state.cueMode) {
-          btn.className = 'cue-mode-btn px-2 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black';
+          btn.className = 'cue-mode-btn px-2.5 py-1 rounded-lg transition bg-amber-400 text-slate-950 font-black';
         } else {
-          btn.className = 'cue-mode-btn px-2 py-1 rounded-lg transition text-slate-300 hover:text-white';
+          btn.className = 'cue-mode-btn px-2.5 py-1 rounded-lg transition text-slate-300 hover:text-white';
         }
       });
 
@@ -1245,15 +1222,16 @@
 
       bar.classList.remove('hidden');
       notice.classList.add('hidden');
+    }
 
-      const showFull = state.cueMode === 'full';
-      document.getElementById('cuePatientText').textContent =
-        (showFull || state.revealedCues.patient) ? level.patient : '？？？';
-      document.getElementById('cueAgentText').textContent =
-        (showFull || state.revealedCues.agent) ? level.agent : '？？？';
-      document.getElementById('cueVerbText').textContent =
-        (showFull || state.revealedCues.verb) ? level.verb : '？？？';
-      document.getElementById('childTipText').textContent = level.tip;
+    function pulseCueBlock(el) {
+      if (!el) return;
+      document.querySelectorAll('.cue-block').forEach(b => b.classList.remove('cue-active'));
+      el.classList.add('cue-active');
+      playCueClickSound();
+      setTimeout(() => {
+        el.classList.remove('cue-active');
+      }, 450);
     }
 
     function updateHeaderAndProgress() {
@@ -1266,7 +1244,7 @@
       if (state.phase === 'search') {
         phaseBadge.textContent = '階段一：搵電源';
       } else if (state.phase === 'reveal') {
-        phaseBadge.textContent = '階段二：照山洞講句子';
+        phaseBadge.textContent = '階段二：照亮圖畫講句子';
       }
     }
 
@@ -1294,7 +1272,6 @@
 
     function startLevel(levelIndex) {
       state.currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, levelIndex));
-      state.revealedCues = { patient: false, agent: false, verb: false };
       state.pointerActive = false;
       const level = LEVELS[state.currentLevelIdx];
 
@@ -1329,7 +1306,7 @@
       updateHeaderAndProgress();
 
       if (state.currentLevelIdx + 1 < LEVELS.length) {
-        showToast(`⭐ 太叻啦！「${level.sentence}」準備進入第 ${level.id + 1} 關！`, 1500);
+        showToast(`⭐ 太叻啦！準備進入第 ${level.id + 1} 關！`, 1400);
         setTimeout(() => {
           startLevel(state.currentLevelIdx + 1);
         }, 1200);
@@ -1364,7 +1341,7 @@
         btn.innerHTML = `
           <div class="text-xs font-black">第 ${level.id} 關</div>
           <div class="text-xl my-0.5">${done ? '⭐' : pSet.target}</div>
-          <div class="text-[11px] truncate opacity-85">${level.verb}</div>
+          <div class="text-[11px] truncate opacity-85">${done ? '已完成' : `圖卡 ${level.id}`}</div>
         `;
         btn.addEventListener('click', () => {
           document.getElementById('mapModal').classList.add('hidden');
@@ -1388,7 +1365,7 @@
               ${hasCustom ? '已匯入' : 'pics/'}
             </span>
           </div>
-          <div class="text-[11px] text-slate-200 font-bold leading-snug line-clamp-2">${level.sentence}</div>
+          <div class="text-[11px] text-slate-300 font-bold truncate">pics/${level.id}.jpg</div>
           <button type="button" class="btn-game btn-slate py-1 text-[11px] w-full">更換圖片</button>
         `;
         card.querySelector('button').addEventListener('click', () => {
@@ -1497,28 +1474,13 @@
         });
       });
 
-      // 點擊單一色塊逐格翻開提示
-      document.getElementById('cuePatient').addEventListener('click', () => {
-        state.revealedCues.patient = !state.revealedCues.patient;
-        playCueClickSound();
-        renderCueBar();
-      });
-      document.getElementById('cueAgent').addEventListener('click', () => {
-        state.revealedCues.agent = !state.revealedCues.agent;
-        playCueClickSound();
-        renderCueBar();
-      });
-      document.getElementById('cueVerb').addEventListener('click', () => {
-        state.revealedCues.verb = !state.revealedCues.verb;
-        playCueClickSound();
-        renderCueBar();
+      // 點擊單一色塊發光與響聲，方便治療師及學生逐格點讀被動句次序
+      ['cuePatient', 'cuePassive', 'cueAgent', 'cueVerb'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => pulseCueBlock(el));
       });
 
-      // 聽示範與過關
-      document.getElementById('speakBtn').addEventListener('click', () => {
-        const level = LEVELS[state.currentLevelIdx];
-        speakSentence(level.sentence);
-      });
+      // 過關按鈕
       document.getElementById('completeLevelBtn').addEventListener('click', completeCurrentLevel);
 
       // 地圖彈窗
